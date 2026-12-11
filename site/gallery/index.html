@@ -33,7 +33,27 @@
   <noscript><p class="center">The gallery needs JavaScript to load the photos.</p></noscript>
   <p class="center"><button id="more" class="btn" type="button" hidden>More photos</button></p>
   <p class="center" id="back" hidden><a class="btn" href="/gallery">See all photos</a></p>
+  <p class="center small" id="hidden-players" hidden><span></span> <button type="button" class="link">Show them again</button></p>
+  <p class="center small">See something that shouldn't be here? Tap <strong>Report</strong> under the photo: it is hidden straight away while we look at it. You can also write to <a href="mailto:contact@jocogiant.com">contact@jocogiant.com</a>.</p>
 </main>
+
+<dialog id="report" aria-labelledby="report-title">
+  <form method="dialog">
+    <h2 id="report-title">Report this photo</h2>
+    <fieldset>
+      <legend>What's wrong with it?</legend>
+      <label><input type="radio" name="reason" value="sexual" required> Sexual content</label>
+      <label><input type="radio" name="reason" value="violence"> Violence</label>
+      <label><input type="radio" name="reason" value="hate"> Hate or harassment</label>
+      <label><input type="radio" name="reason" value="personal"> Personal information</label>
+      <label><input type="radio" name="reason" value="spam"> Spam</label>
+      <label><input type="radio" name="reason" value="other"> Something else</label>
+    </fieldset>
+    <label class="note">Anything to add? (optional)<textarea name="note" maxlength="300" rows="3"></textarea></label>
+    <p class="error" role="alert"></p>
+    <p class="buttons"><button class="btn" value="send">Send report</button> <button type="submit" class="link" value="cancel" formnovalidate>Cancel</button></p>
+  </form>
+</dialog>
 
 <footer>
   <nav>

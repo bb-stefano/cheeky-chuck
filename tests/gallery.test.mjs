@@ -15,7 +15,8 @@ test('lists newest first and pages with before',async()=>{
  const r=await get(app,'/api/gallery'),j=await r.json();
  assert.equal(r.status,200);assert.equal(r.headers.get('cache-control'),'no-store');
  assert.deepEqual(j.map(p=>p.id),[...ids].reverse());
- assert.deepEqual(j[0],{id:ids[4],comment:'c4',created:j[0].created,url:`/photos/${ids[4]}.jpg`});
+ assert.deepEqual(j[0],{id:ids[4],comment:'c4',created:j[0].created,url:`/photos/${ids[4]}.jpg`,by:j[0].by});
+ assert.match(j[0].by,/^[\w-]{16}$/);assert.equal(new Set(j.map(p=>p.by)).size,1);   // one author, one key
  assert.deepEqual((await (await get(app,`/api/gallery?before=${ids[3]}&limit=2`)).json()).map(p=>p.id),[ids[2],ids[1]]);
  assert.equal((await (await get(app,'/api/gallery?limit=0')).json()).length,1);
  assert.equal((await (await get(app,'/api/gallery?limit=abc&before=x')).json()).length,5);

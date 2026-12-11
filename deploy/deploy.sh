@@ -48,7 +48,7 @@ cp -r "$R/server" "$R/node_modules" "$R/package.json" "$R/package-lock.json" /op
 chmod -R a+rX /opt/cheekychuck.new
 rm -rf /opt/cheekychuck.old && { [ -d /opt/cheekychuck ] && mv /opt/cheekychuck /opt/cheekychuck.old || true; }
 mv /opt/cheekychuck.new /opt/cheekychuck
-install -d -m 750 -o caddy -g caddy /var/lib/cheekychuck /var/lib/cheekychuck/photos
+install -d -m 750 -o caddy -g caddy /var/lib/cheekychuck /var/lib/cheekychuck/photos /var/lib/cheekychuck/photos-held
 install -m 644 "$R/deploy/cheekychuck.service" /etc/systemd/system/
 systemctl daemon-reload && systemctl enable -q cheekychuck && systemctl restart cheekychuck
 ok=0

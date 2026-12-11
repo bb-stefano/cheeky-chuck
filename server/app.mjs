@@ -4,6 +4,7 @@ import {createHash} from 'node:crypto';
 import {cleanProgress,mergeProgress} from './progress.mjs';
 import {postPhoto,gallery,unsubscribe,deleteAccountPhotos} from './photos.mjs';
 import {buildMail} from './mail.mjs';
+import {report,moderate} from './moderation.mjs';
 
 const sha=s=>createHash('sha256').update(s).digest('hex');
 
@@ -27,11 +28,13 @@ export function createApp({db,photosDir,mailer,env}){
    req=new Request(req.url,{method:req.method,headers:req.headers,body:text});
    const session=isDelete?await sessionOf(req):null;
    const res=await handleAccount(req,db,opts);
-   if(session&&(await res.clone().json().catch(()=>null))?.deleted===true)await deleteAccountPhotos({db,photosDir,accountId:session.id});
+   if(session&&(await res.clone().json().catch(()=>null))?.deleted===true)await deleteAccountPhotos({db,photosDir,accountId:session.id,env});
    return res;
   }
   if(path==='/api/gallery'&&req.method==='GET')return gallery({db,url:new URL(req.url),env});
   if(path==='/api/unsubscribe'&&(req.method==='GET'||req.method==='POST'))return unsubscribe({db,url:new URL(req.url),method:req.method,env});
+  if(path==='/api/report'&&req.method==='POST')return report({db,body:await req.json().catch(()=>null),ip,now:Date.now(),photosDir,mailer,env});
+  if(path==='/api/moderate'&&(req.method==='GET'||req.method==='POST'))return moderate({req,db,photosDir,env});
   if(path==='/api/photo'&&req.method==='POST'){
    const now=Date.now(),session=await sessionOf(req);
    const body=await req.json().catch(()=>null);

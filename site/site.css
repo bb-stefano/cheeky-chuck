@@ -70,6 +70,23 @@ section{margin:0 0 70px}
 .center{text-align:center;margin-top:30px}
 button.btn{cursor:pointer;font-family:'Bubble Rounded',ui-rounded,system-ui,sans-serif}
 button.btn[hidden]{display:none}
+/* Report and hide-player links under each photo, and the report dialog */
+button.link{background:none;border:0;padding:4px 6px;color:var(--muted);font:15px 'Bubble Slim',ui-rounded,system-ui,sans-serif;text-decoration:underline;cursor:pointer}
+button.link:hover{color:var(--text)}
+.photo .actions{display:flex;justify-content:center;gap:10px;margin-top:2px}
+.center.small{font-size:15px;color:var(--muted)}
+.center.small a{color:var(--text)}
+.center[hidden]{display:none}
+#report{max-width:min(420px,92vw);padding:22px 24px;border:2px solid var(--chuck);border-radius:18px;background:var(--night);color:var(--text)}
+#report::backdrop{background:rgba(5,8,25,.75)}
+#report h2{margin:0 0 10px;font-size:26px;color:var(--chuck)}
+#report fieldset{border:0;margin:0;padding:0}
+#report legend{margin-bottom:6px}
+#report fieldset label{display:block;padding:3px 0;font-size:17px}
+#report .note{display:block;margin-top:12px;font-size:16px}
+#report textarea{display:block;box-sizing:border-box;width:100%;margin-top:4px;padding:8px;border-radius:10px;border:1px solid var(--muted);background:var(--ink);color:var(--text);font:16px system-ui,sans-serif}
+#report .error{color:#ff9a9a;min-height:1em;margin:8px 0 0;font-size:15px}
+#report .buttons{display:flex;align-items:center;gap:14px;margin:12px 0 0}
 
 footer{text-align:center;padding:36px 16px 46px;font-size:15px;color:var(--muted);border-top:1px solid #222a5a}
 footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 22px;margin-bottom:12px}

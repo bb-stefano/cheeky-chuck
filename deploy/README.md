@@ -17,6 +17,8 @@ SMTP_HOST=127.0.0.1
 SMTP_PORT=25
 ```
 
+Optional, for reported photos (server/moderation.mjs): `CC_MODERATOR=` the address that gets each report with its review link (default contact@jocogiant.com), and `CC_HELD=` where reported photos wait for review (default `/var/lib/cheekychuck/photos-held`, beside the photos directory so Caddy never serves it).
+
 Optional, only for an authenticated relay (then the connection also requires STARTTLS): `SMTP_USER=contact@jocogiant.com`, `SMTP_PASS=<smtp password>`.
 
 `deploy.sh` refuses to copy or install anything until every key above (not the optional two) has a non-empty value.

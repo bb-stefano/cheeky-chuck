@@ -2,6 +2,7 @@
 import {createHash,createHmac,timingSafeEqual} from 'node:crypto';
 import {writeFileSync,rmSync} from 'node:fs';
 import {join} from 'node:path';
+import {authorKey,heldDir} from './moderation.mjs';
 
 export const limits={perAccount:10,perRecipient:2,perIp:30};
 const DAY=86400e3,MAX_BYTES=2*1024*1024,EMAIL=/^[A-Za-z0-9.#$&'*+/=?^_`{|}~-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)+$/,LANGS=['en','it','jp','zh'];
@@ -77,18 +78,19 @@ export async function postPhoto({db,body,session,ip,now,photosDir,mailer,env,bui
 
 const json=(body,status=200)=>Response.json(body,{status,headers:{'Cache-Control':'no-store'}});
 const num=v=>/^\d+$/.test(v??'')?Number(v):null;
-const pub=r=>({id:r.id,comment:r.comment,created:r.created,url:`/photos/${r.id}.jpg`});
+// by: the author's opaque key, so a viewer can hide every photo of one player (site/gallery.js).
+const pub=(r,secret)=>({id:r.id,comment:r.comment,created:r.created,url:`/photos/${r.id}.jpg`,by:authorKey(r.account,secret)});
 
 // GET /api/gallery: one visible photo by ?id=, else a page of them, newest first.
-export async function gallery({db,url}){
+export async function gallery({db,url,env}){
  const id=num(url.searchParams.get('id'));
  if(id!==null){
-  const r=await db.prepare('SELECT id, comment, created FROM photos WHERE id=? AND hidden=0').bind(id).first();
-  return r?json(pub(r)):json({error:'Not found'},404);
+  const r=await db.prepare('SELECT id, account, comment, created FROM photos WHERE id=? AND hidden=0').bind(id).first();
+  return r?json(pub(r,env.CC_SECRET)):json({error:'Not found'},404);
  }
  const before=num(url.searchParams.get('before')),limit=Math.min(60,Math.max(1,num(url.searchParams.get('limit'))??30));
- const {results}=await db.prepare('SELECT id, comment, created FROM photos WHERE hidden=0 AND (?1 IS NULL OR id<?1) ORDER BY id DESC LIMIT ?2').bind(before,limit).all();
- return json(results.map(pub));
+ const {results}=await db.prepare('SELECT id, account, comment, created FROM photos WHERE hidden=0 AND (?1 IS NULL OR id<?1) ORDER BY id DESC LIMIT ?2').bind(before,limit).all();
+ return json(results.map(r=>pub(r,env.CC_SECRET)));
 }
 
 // GET|POST /api/unsubscribe?t=: block the address in the signed token (POST is the mail clients' one-click form).
@@ -99,11 +101,12 @@ export async function unsubscribe({db,url,env}){
  return new Response(`<!doctype html><meta charset="utf-8"><title>Cheeky Chuck</title><p>You won't get Cheeky Chuck photos again.</p>`,{headers:{'Content-Type':'text/html; charset=utf-8','Cache-Control':'no-store'}});
 }
 
-// Account deletion: the rows first, so a stuck file never leaves them behind; then the files (failures are logged).
+// Account deletion: the rows first, so a stuck file never leaves them behind; then the files, public or held for review
+// (failures are logged).
 // The mails rows stay: they hold only a recipient hash and a time, and are the per-recipient and global counters.
-export async function deleteAccountPhotos({db,photosDir,accountId}){
+export async function deleteAccountPhotos({db,photosDir,accountId,env={}}){
  const {results}=await db.prepare('SELECT id FROM photos WHERE account=?').bind(accountId).all();
  await db.prepare('DELETE FROM photos WHERE account=?').bind(accountId).run();
- for(const {id} of results)
-  try{rmSync(join(photosDir,`${id}.jpg`),{force:true});}catch(e){console.error('photo file removal failed',e);}
+ for(const {id} of results)for(const dir of [photosDir,heldDir(photosDir,env)])
+  try{rmSync(join(dir,`${id}.jpg`),{force:true});}catch(e){console.error('photo file removal failed',e);}
 }

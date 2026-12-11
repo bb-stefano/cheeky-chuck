@@ -59,7 +59,7 @@ const imagesLoaded=(page,sel)=>page.waitForFunction(s=>{const i=[...document.que
 async function run(){
  let ids=[];
  if(!remote){await startServer();ids=await seed();}
- browser=await chromium.launch({channel:'msedge',headless:true});
+ browser=await chromium.launch({channel:process.env.E2E_BROWSER||'msedge',headless:true});   // E2E_BROWSER=chrome where Edge is missing
 
  await check('home page: title, five screenshots, gallery link',()=>withPage(async page=>{
   await page.goto(base+'/');
@@ -100,6 +100,45 @@ async function run(){
   await page.goto(base+'/gallery?id=999');
   await page.getByText("can't find that photo").waitFor({timeout:10000});
   assert.equal(await page.locator('#photos figure').count(),0);
+ }));
+
+ if(!remote)await check('hide a player, then show them again',()=>withPage(async page=>{
+  await page.goto(base+'/gallery');
+  const figs=page.locator('#photos figure');
+  await figs.nth(1).waitFor();
+  await figs.first().getByRole('button',{name:'Hide this player'}).click();
+  assert.equal(await figs.count(),0);   // both photos are from the same account
+  await page.getByText("You've hidden 1 player's photos.").waitFor();
+  await page.reload();
+  await page.getByText("You've hidden 1 player's photos.").waitFor();
+  assert.equal(await figs.count(),0);
+  await page.getByRole('button',{name:'Show them again'}).click();
+  await figs.nth(1).waitFor();
+ }));
+
+ if(!remote)await check('report a photo: it leaves the gallery, and the review link restores it',()=>withPage(async page=>{
+  await page.goto(base+'/gallery');
+  const figs=page.locator('#photos figure');
+  await figs.nth(1).waitFor();
+  await figs.first().getByRole('button',{name:'Report'}).click();
+  const dialog=page.getByRole('dialog',{name:'Report this photo'});
+  await dialog.getByRole('button',{name:'Send report'}).click();   // no reason picked: the form asks for one
+  assert.ok(await dialog.isVisible());
+  await dialog.getByLabel('Spam').check();
+  await dialog.getByRole('button',{name:'Send report'}).click();
+  await page.getByText('The photo is hidden while we review it').waitFor();
+  assert.equal(await figs.count(),1);
+  await page.reload();
+  await figs.first().waitFor();
+  assert.deepEqual(await figs.locator('figcaption q').allInnerTexts(),['first']);
+  assert.equal((await fetch(`${base}/photos/${ids[1]}.jpg`)).status,404);   // the file left the public directory
+  const {reviewSig}=await import('../../server/moderation.mjs');
+  await page.goto(`${base}/api/moderate?photo=${ids[1]}&sig=${reviewSig(ids[1],'e2e-secret')}`);
+  await page.getByText('Spam').waitFor();
+  await page.getByRole('button',{name:'Restore to the gallery'}).click();
+  await page.getByText(`Photo ${ids[1]} restored`).waitFor();
+  await page.goto(base+'/gallery');
+  await figs.nth(1).waitFor();
  }));
 
  await check('home page fits a narrow viewport',()=>withPage(async page=>{

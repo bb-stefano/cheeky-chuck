@@ -34,9 +34,14 @@ Account deletion: in the game and at https://cheekychuck.jocogiant.com/delete-ac
 ## App Review sign-in
 The Play reviewer account (playreview@jocogiant.com, password in `keys/play-review-account.txt`) works for Apple's reviewers too; the game plays fully without it.
 
+## App Review notes
+Paste into the version's App Review Information > Notes:
+
+> Photos taken with the in-game camera are emailed to a friend and published in the public gallery at https://cheekychuck.jocogiant.com/gallery. The app itself never shows other players' photos. Under every gallery photo there is "Report" (the photo is hidden at once and our moderator gets it to review, restore or delete) and "Hide this player" (hides all of that player's photos). Every email has an unsubscribe link that stops all further photos to that address. Contact: contact@jocogiant.com. Accounts can be deleted in the game (Settings > accounts page > Delete account), which removes the player's photos.
+
 ## Screenshots
 New captures at App Store sizes (the Play set is 1080x1920): iPhone 6.9" 1320x2868 (or 1290x2796).
 
 ## Before submitting
-- The public gallery needs a way to report a photo and to block a player, and a way for us to remove photos (App Review guideline 1.2, user-generated content). Without them the app is likely to be rejected.
+- Deploy the server and site with the gallery's Report and Hide this player (server/moderation.mjs, App Review guideline 1.2), so they are live when the reviewer looks.
 - An iOS build: CoronaBuilder can build for iOS, which needs the Apple Distribution certificate and a provisioning profile for `com.jocogiant.cheekychuck`.
