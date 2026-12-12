@@ -13,9 +13,15 @@ settings = {
   -- so tall phones get tallbg.lua's tall art instead of black bands (phones ignore this section)
   window = { resizable = true, defaultViewWidth = 320, defaultViewHeight = 693 },
   iphone = {
-    plist = { UIStatusBarHidden = true, CFBundleDisplayName = "Cheeky Chuck" },
+    plist = {
+      UIStatusBarHidden = true, CFBundleDisplayName = "Cheeky Chuck",
+      UILaunchStoryboardName = "LaunchScreen",  -- LaunchScreen.storyboardc (source: art/ios/LaunchScreen.storyboard); icons: Images.xcassets
+      ITSAppUsesNonExemptEncryption = false,    -- HTTPS only, so App Store Connect stops asking at each upload
+      -- the share sheet's "Save Image" (photosend.lua) adds the photo to the library
+      NSPhotoLibraryAddUsageDescription = "Saves Chuck's photos to your photo library when you choose Save Image.",
+    },
   },
-  excludeFiles = { all = { "*.err", "ReadMe.txt" } },
+  excludeFiles = { all = { "*.err", "ReadMe.txt" }, android = { "Images.xcassets", "LaunchScreen.storyboardc" } },
   -- the share sheet behind the photo screen's Share button (photosend.lua): X, Facebook, Instagram and the rest
   plugins = { ["CoronaProvider.native.popup.social"] = { publisherId = "com.coronalabs" } },
 }

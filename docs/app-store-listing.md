@@ -44,4 +44,4 @@ New captures at App Store sizes (the Play set is 1080x1920): iPhone 6.9" 1320x28
 
 ## Before submitting
 - Deploy the server and site with the gallery's Report and Hide this player (server/moderation.mjs, App Review guideline 1.2), so they are live when the reviewer looks.
-- An iOS build: CoronaBuilder can build for iOS, which needs the Apple Distribution certificate and a provisioning profile for `com.jocogiant.cheekychuck`.
+- The iOS build: `sh dev/package-ios.sh <profile> upload` builds, signs and uploads it (see the script's header for what it works around). The profile is "iOS Team Store Provisioning Profile: com.jocogiant.cheekychuck" in ~/Library/Developer/Xcode/UserData/Provisioning Profiles; Xcode makes it on any `-allowProvisioningUpdates` export for that bundle ID. Version 1.6, build number set by CoronaBuilder from the date. The app icon is `game/Images.xcassets` (from `art/icon/icon.png`); the launch screen is `game/LaunchScreen.storyboardc`, compiled from `art/ios/LaunchScreen.storyboard` with `xcrun ibtool --compile`.
