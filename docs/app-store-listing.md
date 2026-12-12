@@ -32,7 +32,7 @@ Mirrors the Play Data safety form; nothing is used to track.
 Account deletion: in the game and at https://cheekychuck.jocogiant.com/delete-account/
 
 ## App Review sign-in
-The Play reviewer account (playreview@jocogiant.com, password in `keys/play-review-account.txt`) works for Apple's reviewers too; the game plays fully without it.
+"Sign-in required" is unticked: the game plays fully without an account, and the gallery's Report and Hide this player work without one. The review notes start by saying so.
 
 ## App Review notes
 Paste into the version's App Review Information > Notes:
